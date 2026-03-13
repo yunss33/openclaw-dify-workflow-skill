@@ -1,5 +1,5 @@
 ﻿---
-name: openclaw-dify-workflow-bridge
+name: openclaw-dify-workflow-skill
 description: Dify + n8n 铻嶅悎宸ヤ綔娴佸钩鍙般€侱ify 鐨?LLM 鑳藉姏 + n8n 鐨勮嚜鍔ㄥ寲缂栨帓锛屾敮鎸佸瑙﹀彂鍣ㄣ€佽妭鐐规帶鍒舵祦銆佸嚟璇佺鐞嗐€?homepage: https://dify.ai
 metadata:
   openclaw:
@@ -42,7 +42,7 @@ export N8N_WEBHOOK_SECRET="your-webhook-secret"
 ### 2. 鍚姩鏈嶅姟
 
 ```python
-from openclaw_dify_workflow_bridge import WorkflowPlatform
+from openclaw_dify_workflow_skill import WorkflowPlatform
 
 # 鍒濆鍖栧钩鍙?platform = WorkflowPlatform()
 
@@ -489,7 +489,7 @@ workflows:
 ```bash
 # 鎵嬪姩瑙﹀彂
 python -c "
-from openclaw_dify_workflow_bridge import WorkflowPlatform
+from openclaw_dify_workflow_skill import WorkflowPlatform
 p = WorkflowPlatform()
 result = p.execute_workflow('my_workflow', {'name': 'test'})
 print(result)
@@ -501,14 +501,14 @@ print(result)
 ```bash
 # 鍒楀嚭鍑瘉
 python -c "
-from openclaw_dify_workflow_bridge import WorkflowPlatform
+from openclaw_dify_workflow_skill import WorkflowPlatform
 p = WorkflowPlatform()
 print(p.list_credentials())
 "
 
 # 娴嬭瘯鍑瘉
 python -c "
-from openclaw_dify_workflow_bridge import WorkflowPlatform
+from openclaw_dify_workflow_skill import WorkflowPlatform
 p = WorkflowPlatform()
 print(p.test_credential('dify_production'))
 "
@@ -519,14 +519,14 @@ print(p.test_credential('dify_production'))
 ```bash
 # 鑾峰彇 Webhook URL
 python -c "
-from openclaw_dify_workflow_bridge import WorkflowPlatform
+from openclaw_dify_workflow_skill import WorkflowPlatform
 p = WorkflowPlatform()
 print(p.get_webhook_url('my_webhook_flow'))
 "
 
 # 鎵嬪姩瑙﹀彂 Webhook
 python -c "
-from openclaw_dify_workflow_bridge import WorkflowPlatform
+from openclaw_dify_workflow_skill import WorkflowPlatform
 p = WorkflowPlatform()
 result = p.trigger_webhook('my_webhook_flow', {'test': 'data'})
 print(result)
@@ -536,7 +536,7 @@ print(result)
 ## 鐩綍缁撴瀯
 
 ```
-openclaw-dify-workflow-bridge/
+openclaw-dify-workflow-skill/
 鈹溾攢鈹€ config/
 鈹?  鈹斺攢鈹€ config.yaml              # 閰嶇疆鏂囦欢
 鈹溾攢鈹€ adapters/
@@ -553,7 +553,7 @@ openclaw-dify-workflow-bridge/
 ### 妫€鏌ュ钩鍙扮姸鎬?
 ```bash
 python -c "
-from openclaw_dify_workflow_bridge import WorkflowPlatform
+from openclaw_dify_workflow_skill import WorkflowPlatform
 p = WorkflowPlatform()
 print(p.health_check())
 "
@@ -579,4 +579,5 @@ print(p.health_check())
 | 绀惧尯鐢熸€?| 涓板瘜 | 涓撴敞 LLM 宸ヤ綔娴?|
 
 閫傚悎鍦烘櫙锛?- 闇€瑕?LLM 鑳藉姏鐨勮嚜鍔ㄥ寲宸ヤ綔娴?- 宸叉湁 Dify 搴旂敤闇€瑕佺紪鎺?- 鍋忓ソ浠ｇ爜/閰嶇疆绠＄悊
+
 

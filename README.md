@@ -1,4 +1,4 @@
-﻿# openclaw-dify-workflow-bridge
+﻿# openclaw-dify-workflow-skill
 
 涓€涓互 Python 瀹炵幇鐨勫伐浣滄祦涓庢櫤鑳戒綋璋冨害椤圭洰锛岃仛鍚堜簡涓ょ被鑳藉姏锛?- Dify 宸ヤ綔娴?瀵硅瘽搴旂敤璋冪敤
 - 涓彴鏅鸿兘浣撹皟鐢ㄤ笌寮傛浠诲姟缂栨帓锛堝惈椋炰功娑堟伅鎺ㄩ€侊級
@@ -49,5 +49,6 @@ python scripts/agent.py health
 
 - 妯″潡浣滅敤涓庡叆鍙ｏ細`docs/MODULES.md`
 - 鍛藉悕瑙勮寖涓庣害鏉燂細`docs/NAMING.md`
+
 
 
