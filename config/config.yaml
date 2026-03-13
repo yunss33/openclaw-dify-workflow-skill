@@ -1,0 +1,387 @@
+# ============================================
+# Dify + n8n 风格多工作流异步调用平台 - 配置文件
+# ============================================
+# 融合 Dify 的 LLM 能力和 n8n 的工作流自动化特性
+#
+# ⚠️ 敏感信息请通过环境变量配置，不要硬编码！
+# 
+# 环境变量（优先级最高）：
+#   - DIFY_API_KEY: Dify API 密钥
+#   - DIFY_BASE_URL: Dify 服务地址
+#   - DIFY_DEFAULT_APP: 默认应用/工作流
+#   - N8N_WEBHOOK_SECRET: Webhook 密钥
+
+workflow_platform:
+  # ==================== Dify 服务配置 ====================
+  dify:
+    base_url: ""  # DIFY_BASE_URL
+    api_key: ""   # DIFY_API_KEY
+    default_app: ""  # DIFY_DEFAULT_APP
+  
+  # ==================== n8n 风格触发器配置 ====================
+  # 支持多种触发方式：手动、Webhook、定时、事件
+  triggers:
+    # Webhook 触发器 - 接收外部 HTTP 请求触发工作流
+    webhook:
+      enabled: false
+      host: "0.0.0.0"
+      port: 5678
+      path_prefix: "/webhook"  # 完整路径: /webhook/{workflow_id}
+      secret_header: "X-Webhook-Secret"
+      secret: ""  # N8N_WEBHOOK_SECRET
+      allowed_methods: ["POST", "GET"]
+      # 响应配置
+      response:
+        mode: "immediate"  # immediate: 立即响应 / last_node: 返回最后一个节点结果
+        status_code: 200
+        headers:
+          Content-Type: "application/json"
+    
+    # 定时触发器 - Cron 表达式
+    schedule:
+      enabled: false
+      jobs:
+        # - workflow_id: "daily_report"
+        #   cron: "0 9 * * *"  # 每天上午9点
+        #   timezone: "Asia/Shanghai"
+        #   enabled: true
+    
+    # 事件触发器 - 监听特定事件
+    event:
+      enabled: false
+      sources:
+        # - type: "webhook"
+        #   source: "https://api.example.com/events"
+        #   filter: "event.type == 'user.signup'"
+    
+    # 轮询触发器 - 定期检查
+    poll:
+      enabled: false
+      intervals:
+        # - workflow_id: "check_email"
+        #   interval: 300  # 每5分钟（秒）
+        #   condition: "has_new_email()"
+  
+  # ==================== n8n 风格凭证管理 ====================
+  # 安全存储各种服务的凭证，工作流中通过 ${credential.name} 引用
+  credentials:
+    # 示例：Dify API Key
+    # dify_production:
+    #   type: "dify_api"
+    #   data:
+    #     api_key: "app-xxxxxxxx"
+    # 
+    # 示例：数据库连接
+    # postgres_main:
+    #   type: "postgres"
+    #   data:
+    #     host: "localhost"
+    #     port: 5432
+    #     database: "mydb"
+    #     user: "admin"
+    #     password: "${DB_PASSWORD}"  # 引用环境变量
+    # 
+    # 示例：SMTP
+    # smtp_gmail:
+    #   type: "smtp"
+    #   data:
+    #     host: "smtp.gmail.com"
+    #     port: 587
+    #     user: "xxx@gmail.com"
+    #     password: "${GMAIL_APP_PASSWORD}"
+  
+  # ==================== 节点控制流配置 ====================
+  # n8n 风格的节点级控制流
+  control_flow:
+    # 条件分支 (IF/ELSE)
+    conditions:
+      enabled: true
+      operators: ["eq", "ne", "gt", "lt", "contains", "regex", "exists"]
+    
+    # 循环 (Loop)
+    loops:
+      enabled: true
+      max_iterations: 1000  # 防止无限循环
+      types: ["for_each", "while", "do_while"]
+    
+    # 错误处理 (Error Handler)
+    error_handling:
+      enabled: true
+      strategies:
+        - "continue"      # 继续执行后续节点
+        - "stop"          # 停止工作流
+        - "retry"         # 重试当前节点
+        - "fallback"      # 执行备用分支
+      max_retries: 3
+      retry_interval: 5
+    
+    # 并行执行 (Parallel)
+    parallel:
+      enabled: true
+      max_parallel: 10
+    
+    # 等待节点 (Wait)
+    wait:
+      enabled: true
+      max_wait_time: 86400  # 最大等待24小时
+  
+  # ==================== 调用模式配置 ====================
+  execution:
+    default_mode: "async"
+    streaming: false
+    auto_push_result: false
+    push_target: ""
+    
+    # 工作流执行池
+    pool:
+      max_concurrent: 10
+      queue_size: 100
+      timeout: 300
+    
+    # 持久化
+    persistence:
+      enabled: true
+      storage_type: "file"
+      data_dir: "/tmp/dify_workflows"
+      ttl: 604800
+  
+  # ==================== 智能路由 ====================
+  routing:
+    enabled: true
+    sync_threshold: 30
+    history_based: true
+    min_samples: 3
+  
+  # ==================== 访问控制 ====================
+  access_control:
+    mode: "open"
+    whitelist: []
+    blacklist: []
+    rate_limit:
+      enabled: false
+      max_calls_per_minute: 60
+      max_calls_per_hour: 1000
+      max_calls_per_day: 10000
+  
+  # ==================== 结果处理 ====================
+  result_policy:
+    format: "json"
+    max_length: 50000
+    truncate_strategy: "truncate"
+    truncate_suffix: "\n...[内容已截断]"
+    include_metadata: true
+    metadata_fields:
+      - workflow_id
+      - task_id
+      - elapsed_seconds
+      - token_count
+      - created_at
+      - finished_at
+    error_format:
+      include_details: true
+      include_stack_trace: false
+      error_prefix: "[错误]"
+  
+  # ==================== 连接池配置 ====================
+  connection:
+    pool_size: 10
+    max_keepalive: 5
+    keepalive_expiry: 30
+    timeout:
+      connect: 10
+      read: 300
+      write: 30
+      total: 300
+    retry:
+      enabled: true
+      max_retries: 3
+      retry_interval: 1
+      backoff_factor: 2
+      retry_on_status: [429, 500, 502, 503, 504]
+    ssl:
+      verify: true
+      timeout: 10
+  
+  # ==================== 工作流定义 ====================
+  # n8n 风格：工作流由多个节点组成
+  workflows:
+    # 示例：简单工作流（单个 Dify 节点）
+    hello_world:
+      name: "Hello World"
+      description: "最简单的示例工作流"
+      trigger:
+        type: "manual"  # manual / webhook / schedule
+      nodes:
+        - id: "dify_node_1"
+          type: "dify_workflow"
+          name: "生成问候语"
+          credential: ""  # 可选，引用 credentials 中的配置
+          config:
+            app_id: "example_workflow"
+            inputs:
+              name: "{{$trigger.query.name}}"  # 引用触发器数据
+          # 错误处理
+          on_error:
+            strategy: "stop"
+      # 输出映射
+      output:
+        greeting: "{{dify_node_1.outputs.result}}"
+    
+    # 示例：带条件分支的工作流
+    conditional_workflow:
+      name: "条件分支示例"
+      description: "根据条件执行不同分支"
+      trigger:
+        type: "webhook"
+        path: "/conditional"
+        method: "POST"
+      nodes:
+        - id: "check_input"
+          type: "condition"
+          name: "检查输入"
+          conditions:
+            - id: "has_name"
+              expression: "{{$trigger.body.name}} != ''"
+              operator: "exists"
+          # 分支
+          branches:
+            - condition: "has_name"
+              nodes:
+                - id: "greet_with_name"
+                  type: "dify_chat"
+                  config:
+                    app_id: "example_chatbot"
+                    query: "问候 {{$trigger.body.name}}"
+            - condition: "else"
+              nodes:
+                - id: "ask_for_name"
+                  type: "dify_chat"
+                  config:
+                    app_id: "example_chatbot"
+                    query: "请问您叫什么名字？"
+      output:
+        result: "{{check_input.outputs.result}}"
+    
+    # 示例：带循环的工作流
+    batch_processor:
+      name: "批处理示例"
+      description: "批量处理数据"
+      trigger:
+        type: "manual"
+      nodes:
+        - id: "loop_items"
+          type: "loop"
+          name: "遍历项目"
+          config:
+            type: "for_each"
+            items: "{{$trigger.body.items}}"  # 数组
+          loop_body:
+            - id: "process_item"
+              type: "dify_workflow"
+              config:
+                app_id: "example_workflow"
+                inputs:
+                  item: "{{loop_items.current}}"
+            - id: "save_result"
+              type: "http_request"
+              config:
+                method: "POST"
+                url: "https://api.example.com/results"
+                body: "{{process_item.outputs}}"
+      output:
+        processed_count: "{{loop_items.count}}"
+    
+    # 示例：带错误处理的工作流
+    robust_workflow:
+      name: "健壮性示例"
+      description: "带重试和备用方案"
+      trigger:
+        type: "webhook"
+      nodes:
+        - id: "primary_api"
+          type: "dify_workflow"
+          name: "主API调用"
+          config:
+            app_id: "example_workflow"
+          # 错误处理配置
+          on_error:
+            strategy: "retry"
+            max_retries: 3
+            retry_interval: 5
+            # 重试后仍然失败，执行备用
+            fallback:
+              - id: "fallback_api"
+                type: "dify_workflow"
+                config:
+                  app_id: "example_chatbot"
+                  query: "备用处理"
+              - id: "notify_admin"
+                type: "http_request"
+                config:
+                  method: "POST"
+                  url: "https://hooks.slack.com/xxx"
+                  body:
+                    text: "主API失败，已切换备用方案"
+    
+    # 示例：定时报告工作流
+    daily_report:
+      name: "每日报告"
+      description: "自动生成并发送日报"
+      trigger:
+        type: "schedule"
+        cron: "0 9 * * *"  # 每天9点
+        timezone: "Asia/Shanghai"
+      nodes:
+        - id: "generate_report"
+          type: "dify_workflow"
+          config:
+            app_id: "example_workflow"
+            inputs:
+              type: "daily"
+        - id: "send_email"
+          type: "smtp"
+          credential: "smtp_gmail"
+          config:
+            to: "{{$env.REPORT_EMAIL}}"
+            subject: "每日报告"
+            body: "{{generate_report.outputs.content}}"
+            attachment: "{{generate_report.outputs.file}}"
+  
+  # ==================== Dify 应用配置（兼容旧格式）====================
+  apps:
+    example_workflow:
+      name: "示例工作流"
+      type: "workflow"
+      description: "这是一个示例工作流配置"
+      api_key: ""
+      inputs:
+        key1: "value1"
+        key2: "value2"
+      routing:
+        preferred_mode: "async"
+        estimated_time: 60
+        timeout: 300
+      tags: ["示例", "模板"]
+    
+    example_chatbot:
+      name: "示例对话助手"
+      type: "chatbot"
+      description: "这是一个示例对话应用配置"
+      api_key: ""
+      conversation_mode: "new"
+      routing:
+        preferred_mode: "sync"
+        estimated_time: 10
+        timeout: 60
+      tags: ["对话", "问答"]
+    
+    example_agent:
+      name: "示例Agent"
+      type: "agent"
+      description: "这是一个示例Agent应用配置"
+      api_key: ""
+      routing:
+        preferred_mode: "async"
+        estimated_time: 120
+        timeout: 600
+      tags: ["Agent", "工具调用"]
